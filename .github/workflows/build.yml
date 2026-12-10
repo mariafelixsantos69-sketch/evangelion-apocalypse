@@ -1,0 +1,39 @@
+
+name: Compilar jogo Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extrair projeto
+        run: |
+          unzip -o evangelion_completo.zip -d projeto
+          find projeto -name gradlew -type f
+
+      - name: Compilar APK
+        run: |
+          cd projeto
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Evangelion-APK
+          path: projeto/**/build/outputs/apk/debug/*.apk
